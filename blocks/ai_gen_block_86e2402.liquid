@@ -1,0 +1,532 @@
+{% doc %}
+  @prompt
+    A table section is required.
+    
+    The table must consist of 3 columns total, with the number of rows adjustable between 3 and 7.
+    
+    The header section of the table, i.e., the first row, must have an emphasis style.
+    
+    For desktop, column widths should be maintained at 66.6%, 16.6%, and 16.6%.
+    
+    A responsive design solution must also be implemented for mobile devices.
+    
+    Each cell must allow text insertion.
+    
+    Additionally, page width and full-width functionality must be implemented.
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-table-container-{{ ai_gen_id }} {
+    display: block;
+    width: 100%;
+  }
+
+  .ai-table-wrapper-{{ ai_gen_id }} {
+    {% if block.settings.container_width == 'page' %}
+      max-width: {{ settings.page_width }}px;
+      margin: 0 auto;
+      padding: 0 20px;
+    {% endif %}
+    overflow-x: auto;
+  }
+
+  .ai-table-{{ ai_gen_id }} {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: {{ block.settings.table_background }};
+    border: {{ block.settings.table_border_thickness }}px solid {{ block.settings.table_border_color }};
+    border-radius: {{ block.settings.table_border_radius }}px;
+    overflow: hidden;
+  }
+
+  .ai-table-{{ ai_gen_id }} thead {
+    background-color: {{ block.settings.header_background }};
+  }
+
+  .ai-table-{{ ai_gen_id }} thead th {
+    padding: {{ block.settings.header_padding }}px;
+    text-align: left;
+    font-weight: {{ block.settings.header_font_weight }};
+    font-size: {{ block.settings.header_font_size }}px;
+    color: {{ block.settings.header_text_color }};
+    border-bottom: {{ block.settings.header_border_thickness }}px solid {{ block.settings.header_border_color }};
+  }
+
+  .ai-table-{{ ai_gen_id }} thead th:nth-child(1) {
+    width: 66.6%;
+  }
+
+  .ai-table-{{ ai_gen_id }} thead th:nth-child(2),
+  .ai-table-{{ ai_gen_id }} thead th:nth-child(3) {
+    width: 16.6%;
+  }
+
+  .ai-table-{{ ai_gen_id }} tbody td {
+    padding: {{ block.settings.cell_padding }}px;
+    font-size: {{ block.settings.cell_font_size }}px;
+    color: {{ block.settings.cell_text_color }};
+    border-bottom: {{ block.settings.cell_border_thickness }}px solid {{ block.settings.cell_border_color }};
+  }
+
+  .ai-table-{{ ai_gen_id }} tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .ai-table-{{ ai_gen_id }} tbody tr:nth-child(even) {
+    {% if block.settings.enable_striped_rows %}
+      background-color: {{ block.settings.striped_row_background }};
+    {% endif %}
+  }
+
+  @media screen and (max-width: 749px) {
+    .ai-table-{{ ai_gen_id }} {
+      display: block;
+    }
+
+    .ai-table-{{ ai_gen_id }} thead {
+      display: none;
+    }
+
+    .ai-table-{{ ai_gen_id }} tbody {
+      display: block;
+    }
+
+    .ai-table-{{ ai_gen_id }} tbody tr {
+      display: block;
+      margin-bottom: 20px;
+      border: {{ block.settings.table_border_thickness }}px solid {{ block.settings.table_border_color }};
+      border-radius: {{ block.settings.table_border_radius }}px;
+      overflow: hidden;
+    }
+
+    .ai-table-{{ ai_gen_id }} tbody td {
+      display: block;
+      text-align: left;
+      padding: 12px;
+      border-bottom: 1px solid {{ block.settings.cell_border_color }};
+      position: relative;
+      padding-left: 50%;
+    }
+
+    .ai-table-{{ ai_gen_id }} tbody td:last-child {
+      border-bottom: none;
+    }
+
+    .ai-table-{{ ai_gen_id }} tbody td:before {
+      content: attr(data-label);
+      position: absolute;
+      left: 12px;
+      width: calc(50% - 24px);
+      font-weight: {{ block.settings.header_font_weight }};
+      color: {{ block.settings.header_text_color }};
+    }
+  }
+{% endstyle %}
+
+<table-block-{{ ai_gen_id }} class="ai-table-container-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-table-wrapper-{{ ai_gen_id }}">
+    <table class="ai-table-{{ ai_gen_id }}">
+      <thead>
+        <tr>
+          <th>{{ block.settings.header_col_1 }}</th>
+          <th>{{ block.settings.header_col_2 }}</th>
+          <th>{{ block.settings.header_col_3 }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for i in (1..block.settings.number_of_rows) %}
+          <tr>
+            <td data-label="{{ block.settings.header_col_1 }}">
+              {% assign row_col_1_key = 'row_' | append: i | append: '_col_1' %}
+              {{ block.settings[row_col_1_key] }}
+            </td>
+            <td data-label="{{ block.settings.header_col_2 }}">
+              {% assign row_col_2_key = 'row_' | append: i | append: '_col_2' %}
+              {{ block.settings[row_col_2_key] }}
+            </td>
+            <td data-label="{{ block.settings.header_col_3 }}">
+              {% assign row_col_3_key = 'row_' | append: i | append: '_col_3' %}
+              {{ block.settings[row_col_3_key] }}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</table-block-{{ ai_gen_id }}>
+
+<script>
+  (function() {
+    class TableBlock{{ ai_gen_id }} extends HTMLElement {
+      constructor() {
+        super();
+      }
+
+      connectedCallback() {
+        this.style.display = 'block';
+      }
+    }
+
+    customElements.define('table-block-{{ ai_gen_id }}', TableBlock{{ ai_gen_id }});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Data table",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "container_width",
+      "label": "Container width",
+      "options": [
+        {
+          "value": "page",
+          "label": "Page width"
+        },
+        {
+          "value": "full",
+          "label": "Full width"
+        }
+      ],
+      "default": "page"
+    },
+    {
+      "type": "range",
+      "id": "number_of_rows",
+      "label": "Number of rows",
+      "min": 3,
+      "max": 7,
+      "step": 1,
+      "default": 3
+    },
+    {
+      "type": "header",
+      "content": "Table header"
+    },
+    {
+      "type": "text",
+      "id": "header_col_1",
+      "label": "Column 1 header",
+      "default": "Feature"
+    },
+    {
+      "type": "text",
+      "id": "header_col_2",
+      "label": "Column 2 header",
+      "default": "Value"
+    },
+    {
+      "type": "text",
+      "id": "header_col_3",
+      "label": "Column 3 header",
+      "default": "Status"
+    },
+    {
+      "type": "color",
+      "id": "header_background",
+      "label": "Background",
+      "default": "#4e7966"
+    },
+    {
+      "type": "color",
+      "id": "header_text_color",
+      "label": "Text color",
+      "default": "#fdfbf7"
+    },
+    {
+      "type": "range",
+      "id": "header_font_size",
+      "label": "Font size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "select",
+      "id": "header_font_weight",
+      "label": "Font weight",
+      "options": [
+        {
+          "value": "400",
+          "label": "Normal"
+        },
+        {
+          "value": "600",
+          "label": "Semi-bold"
+        },
+        {
+          "value": "700",
+          "label": "Bold"
+        }
+      ],
+      "default": "700"
+    },
+    {
+      "type": "range",
+      "id": "header_padding",
+      "label": "Padding",
+      "min": 8,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "header_border_thickness",
+      "label": "Border thickness",
+      "min": 0,
+      "max": 8,
+      "step": 1,
+      "unit": "px",
+      "default": 2
+    },
+    {
+      "type": "color",
+      "id": "header_border_color",
+      "label": "Border color",
+      "default": "#2e2a39"
+    },
+    {
+      "type": "header",
+      "content": "Row 1"
+    },
+    {
+      "type": "text",
+      "id": "row_1_col_1",
+      "label": "Column 1"
+    },
+    {
+      "type": "text",
+      "id": "row_1_col_2",
+      "label": "Column 2"
+    },
+    {
+      "type": "text",
+      "id": "row_1_col_3",
+      "label": "Column 3"
+    },
+    {
+      "type": "header",
+      "content": "Row 2"
+    },
+    {
+      "type": "text",
+      "id": "row_2_col_1",
+      "label": "Column 1"
+    },
+    {
+      "type": "text",
+      "id": "row_2_col_2",
+      "label": "Column 2"
+    },
+    {
+      "type": "text",
+      "id": "row_2_col_3",
+      "label": "Column 3"
+    },
+    {
+      "type": "header",
+      "content": "Row 3"
+    },
+    {
+      "type": "text",
+      "id": "row_3_col_1",
+      "label": "Column 1"
+    },
+    {
+      "type": "text",
+      "id": "row_3_col_2",
+      "label": "Column 2"
+    },
+    {
+      "type": "text",
+      "id": "row_3_col_3",
+      "label": "Column 3"
+    },
+    {
+      "type": "header",
+      "content": "Row 4"
+    },
+    {
+      "type": "text",
+      "id": "row_4_col_1",
+      "label": "Column 1"
+    },
+    {
+      "type": "text",
+      "id": "row_4_col_2",
+      "label": "Column 2"
+    },
+    {
+      "type": "text",
+      "id": "row_4_col_3",
+      "label": "Column 3"
+    },
+    {
+      "type": "header",
+      "content": "Row 5"
+    },
+    {
+      "type": "text",
+      "id": "row_5_col_1",
+      "label": "Column 1"
+    },
+    {
+      "type": "text",
+      "id": "row_5_col_2",
+      "label": "Column 2"
+    },
+    {
+      "type": "text",
+      "id": "row_5_col_3",
+      "label": "Column 3"
+    },
+    {
+      "type": "header",
+      "content": "Row 6"
+    },
+    {
+      "type": "text",
+      "id": "row_6_col_1",
+      "label": "Column 1"
+    },
+    {
+      "type": "text",
+      "id": "row_6_col_2",
+      "label": "Column 2"
+    },
+    {
+      "type": "text",
+      "id": "row_6_col_3",
+      "label": "Column 3"
+    },
+    {
+      "type": "header",
+      "content": "Row 7"
+    },
+    {
+      "type": "text",
+      "id": "row_7_col_1",
+      "label": "Column 1"
+    },
+    {
+      "type": "text",
+      "id": "row_7_col_2",
+      "label": "Column 2"
+    },
+    {
+      "type": "text",
+      "id": "row_7_col_3",
+      "label": "Column 3"
+    },
+    {
+      "type": "header",
+      "content": "Table cells"
+    },
+    {
+      "type": "color",
+      "id": "cell_text_color",
+      "label": "Text color",
+      "default": "#2e2a39"
+    },
+    {
+      "type": "range",
+      "id": "cell_font_size",
+      "label": "Font size",
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "cell_padding",
+      "label": "Padding",
+      "min": 8,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "cell_border_thickness",
+      "label": "Border thickness",
+      "min": 0,
+      "max": 4,
+      "step": 1,
+      "unit": "px",
+      "default": 1
+    },
+    {
+      "type": "color",
+      "id": "cell_border_color",
+      "label": "Border color",
+      "default": "#efede6"
+    },
+    {
+      "type": "header",
+      "content": "Table style"
+    },
+    {
+      "type": "color",
+      "id": "table_background",
+      "label": "Background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_striped_rows",
+      "label": "Enable striped rows",
+      "default": false
+    },
+    {
+      "type": "color",
+      "id": "striped_row_background",
+      "label": "Striped row background",
+      "default": "#f9f4f3"
+    },
+    {
+      "type": "range",
+      "id": "table_border_thickness",
+      "label": "Border thickness",
+      "min": 0,
+      "max": 8,
+      "step": 1,
+      "unit": "px",
+      "default": 1
+    },
+    {
+      "type": "color",
+      "id": "table_border_color",
+      "label": "Border color",
+      "default": "#efede6"
+    },
+    {
+      "type": "range",
+      "id": "table_border_radius",
+      "label": "Border radius",
+      "min": 0,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "default": 8
+    }
+  ],
+  "presets": [
+    {
+      "name": "Data table"
+    }
+  ]
+}
+{% endschema %}

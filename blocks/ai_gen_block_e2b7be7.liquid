@@ -1,0 +1,573 @@
+{% doc %}
+  @prompt
+    A section composed of images and custom sections is required.
+    
+    The images and custom sections are positioned on the left and right and must be interchangeable.
+    
+    On mobile, they are displayed vertically.
+    
+    The custom section consists of four parts, all of which must be arranged vertically.
+    
+    The first part is plain text.
+    The second part is subheading text.
+    The third part is plain text.
+    The fourth part is an item list, where the number of items must be adjustable between 3 and 6.
+    
+    Each item must have an SVG at the beginning. This should be configured by adding an input field where the SVG code can be entered., implement full width or page width ability
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-image-content-section-{{ ai_gen_id }} {
+    display: block;
+    width: 100%;
+  }
+
+  .ai-image-content-container-{{ ai_gen_id }} {
+    display: flex;
+    gap: {{ block.settings.gap }}px;
+    align-items: center;
+    margin: 0 auto;
+  }
+
+  .ai-image-content-container-{{ ai_gen_id }}.full-width {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .ai-image-content-container-{{ ai_gen_id }}.page-width {
+    width: 100%;
+    max-width: 1200px;
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  .ai-image-content-container-{{ ai_gen_id }}.reverse {
+    flex-direction: row-reverse;
+  }
+
+  .ai-image-content-image-wrapper-{{ ai_gen_id }} {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .ai-image-content-image-{{ ai_gen_id }} {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: {{ block.settings.image_border_radius }}px;
+  }
+
+  .ai-image-content-placeholder-{{ ai_gen_id }} {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    background-color: #f4f4f4;
+    border-radius: {{ block.settings.image_border_radius }}px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .ai-image-content-placeholder-{{ ai_gen_id }} svg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .ai-image-content-empty-state-{{ ai_gen_id }} {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 12px 20px;
+    font-size: 14px;
+    color: #666;
+    text-align: center;
+    pointer-events: none;
+  }
+
+  .ai-image-content-content-wrapper-{{ ai_gen_id }} {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: {{ block.settings.content_gap }}px;
+  }
+
+  .ai-image-content-heading-{{ ai_gen_id }} {
+    margin: 0;
+    font-size: {{ block.settings.heading_size }}px;
+    color: {{ block.settings.heading_color }};
+    line-height: 1.2;
+  }
+
+  .ai-image-content-subheading-{{ ai_gen_id }} {
+    margin: 0;
+    font-size: {{ block.settings.subheading_size }}px;
+    color: {{ block.settings.subheading_color }};
+    line-height: 1.4;
+  }
+
+  .ai-image-content-text-{{ ai_gen_id }} {
+    margin: 0;
+    font-size: {{ block.settings.text_size }}px;
+    color: {{ block.settings.text_color }};
+    line-height: 1.6;
+  }
+
+  .ai-image-content-list-{{ ai_gen_id }} {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: {{ block.settings.list_item_gap }}px;
+  }
+
+  .ai-image-content-list-item-{{ ai_gen_id }} {
+    display: flex;
+    align-items: flex-start;
+    gap: {{ block.settings.icon_text_gap }}px;
+  }
+
+  .ai-image-content-icon-{{ ai_gen_id }} {
+    flex-shrink: 0;
+    width: {{ block.settings.icon_size }}px;
+    height: {{ block.settings.icon_size }}px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ai-image-content-icon-{{ ai_gen_id }} svg {
+    width: 100%;
+    height: 100%;
+    fill: {{ block.settings.icon_color }};
+  }
+
+  .ai-image-content-list-text-{{ ai_gen_id }} {
+    flex: 1;
+    font-size: {{ block.settings.list_text_size }}px;
+    color: {{ block.settings.list_text_color }};
+    line-height: 1.5;
+  }
+
+  @media screen and (max-width: 749px) {
+    .ai-image-content-container-{{ ai_gen_id }},
+    .ai-image-content-container-{{ ai_gen_id }}.reverse {
+      flex-direction: column;
+    }
+
+    .ai-image-content-container-{{ ai_gen_id }}.page-width {
+      padding-left: 15px;
+      padding-right: 15px;
+    }
+
+    .ai-image-content-heading-{{ ai_gen_id }} {
+      font-size: calc({{ block.settings.heading_size }}px * 0.8);
+    }
+
+    .ai-image-content-subheading-{{ ai_gen_id }} {
+      font-size: calc({{ block.settings.subheading_size }}px * 0.9);
+    }
+  }
+{% endstyle %}
+
+<image-content-section-{{ ai_gen_id }}
+  class="ai-image-content-section-{{ ai_gen_id }}"
+  {{ block.shopify_attributes }}
+>
+  <div class="ai-image-content-container-{{ ai_gen_id }} {{ block.settings.container_width }} {% if block.settings.layout == 'content_left' %}reverse{% endif %}">
+    <div class="ai-image-content-image-wrapper-{{ ai_gen_id }}">
+      {% if block.settings.image %}
+        <img
+          src="{{ block.settings.image | image_url: width: 1200 }}"
+          alt="{{ block.settings.image.alt | escape }}"
+          loading="lazy"
+          width="{{ block.settings.image.width }}"
+          height="{{ block.settings.image.height }}"
+          class="ai-image-content-image-{{ ai_gen_id }}"
+        >
+      {% else %}
+        <div class="ai-image-content-placeholder-{{ ai_gen_id }}">
+          {{ 'image' | placeholder_svg_tag }}
+          <div class="ai-image-content-empty-state-{{ ai_gen_id }}">
+            Add an image
+          </div>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="ai-image-content-content-wrapper-{{ ai_gen_id }}">
+      {% if block.settings.heading != blank %}
+        <h2 class="ai-image-content-heading-{{ ai_gen_id }}">{{ block.settings.heading }}</h2>
+      {% endif %}
+
+      {% if block.settings.subheading != blank %}
+        <h3 class="ai-image-content-subheading-{{ ai_gen_id }}">{{ block.settings.subheading }}</h3>
+      {% endif %}
+
+      {% if block.settings.text != blank %}
+        <div class="ai-image-content-text-{{ ai_gen_id }}">{{ block.settings.text }}</div>
+      {% endif %}
+
+      <ul class="ai-image-content-list-{{ ai_gen_id }}">
+        {% for i in (1..block.settings.list_items_count) %}
+          {% assign item_text_key = 'list_item_' | append: i | append: '_text' %}
+          {% assign item_svg_key = 'list_item_' | append: i | append: '_svg' %}
+          {% assign item_text = block.settings[item_text_key] %}
+          {% assign item_svg = block.settings[item_svg_key] %}
+
+          {% if item_text != blank %}
+            <li class="ai-image-content-list-item-{{ ai_gen_id }}">
+              <div class="ai-image-content-icon-{{ ai_gen_id }}">
+                {% if item_svg != blank %}
+                  {{ item_svg }}
+                {% else %}
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                  </svg>
+                {% endif %}
+              </div>
+              <span class="ai-image-content-list-text-{{ ai_gen_id }}">{{ item_text }}</span>
+            </li>
+          {% endif %}
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</image-content-section-{{ ai_gen_id }}>
+
+<script>
+  (function() {
+    class ImageContentSection{{ ai_gen_id }} extends HTMLElement {
+      constructor() {
+        super();
+      }
+
+      connectedCallback() {
+      }
+    }
+
+    customElements.define('image-content-section-{{ ai_gen_id }}', ImageContentSection{{ ai_gen_id }});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Image with content",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "container_width",
+      "label": "Container width",
+      "options": [
+        {
+          "value": "full-width",
+          "label": "Full width"
+        },
+        {
+          "value": "page-width",
+          "label": "Page width"
+        }
+      ],
+      "default": "page-width"
+    },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "Layout",
+      "options": [
+        {
+          "value": "image_left",
+          "label": "Image left"
+        },
+        {
+          "value": "content_left",
+          "label": "Content left"
+        }
+      ],
+      "default": "image_left"
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "label": "Gap between sections",
+      "min": 10,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "content_gap",
+      "label": "Gap between content items",
+      "min": 5,
+      "max": 50,
+      "step": 5,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "header",
+      "content": "Image"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image"
+    },
+    {
+      "type": "range",
+      "id": "image_border_radius",
+      "label": "Border radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "header",
+      "content": "Heading"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Your heading here"
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Size",
+      "min": 16,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Color",
+      "default": "#2e2a39"
+    },
+    {
+      "type": "header",
+      "content": "Subheading"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Your subheading here"
+    },
+    {
+      "type": "range",
+      "id": "subheading_size",
+      "label": "Size",
+      "min": 14,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "color",
+      "id": "subheading_color",
+      "label": "Color",
+      "default": "#2e2a39"
+    },
+    {
+      "type": "header",
+      "content": "Text"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Text",
+      "default": "<p>Add your descriptive text here. This section supports rich text formatting.</p>"
+    },
+    {
+      "type": "range",
+      "id": "text_size",
+      "label": "Size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Color",
+      "default": "#2e2a39"
+    },
+    {
+      "type": "header",
+      "content": "List items"
+    },
+    {
+      "type": "range",
+      "id": "list_items_count",
+      "label": "Number of items",
+      "min": 3,
+      "max": 6,
+      "step": 1,
+      "default": 3
+    },
+    {
+      "type": "range",
+      "id": "list_item_gap",
+      "label": "Gap between items",
+      "min": 5,
+      "max": 30,
+      "step": 5,
+      "unit": "px",
+      "default": 15
+    },
+    {
+      "type": "range",
+      "id": "icon_size",
+      "label": "Icon size",
+      "min": 16,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "icon_text_gap",
+      "label": "Gap between icon and text",
+      "min": 5,
+      "max": 30,
+      "step": 5,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "type": "color",
+      "id": "icon_color",
+      "label": "Icon color",
+      "default": "#9b046f"
+    },
+    {
+      "type": "range",
+      "id": "list_text_size",
+      "label": "Text size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "color",
+      "id": "list_text_color",
+      "label": "Text color",
+      "default": "#2e2a39"
+    },
+    {
+      "type": "header",
+      "content": "List item 1"
+    },
+    {
+      "type": "text",
+      "id": "list_item_1_text",
+      "label": "Text",
+      "default": "First benefit or feature"
+    },
+    {
+      "type": "html",
+      "id": "list_item_1_svg",
+      "label": "SVG code"
+    },
+    {
+      "type": "header",
+      "content": "List item 2"
+    },
+    {
+      "type": "text",
+      "id": "list_item_2_text",
+      "label": "Text",
+      "default": "Second benefit or feature"
+    },
+    {
+      "type": "html",
+      "id": "list_item_2_svg",
+      "label": "SVG code"
+    },
+    {
+      "type": "header",
+      "content": "List item 3"
+    },
+    {
+      "type": "text",
+      "id": "list_item_3_text",
+      "label": "Text",
+      "default": "Third benefit or feature"
+    },
+    {
+      "type": "html",
+      "id": "list_item_3_svg",
+      "label": "SVG code"
+    },
+    {
+      "type": "header",
+      "content": "List item 4"
+    },
+    {
+      "type": "text",
+      "id": "list_item_4_text",
+      "label": "Text"
+    },
+    {
+      "type": "html",
+      "id": "list_item_4_svg",
+      "label": "SVG code"
+    },
+    {
+      "type": "header",
+      "content": "List item 5"
+    },
+    {
+      "type": "text",
+      "id": "list_item_5_text",
+      "label": "Text"
+    },
+    {
+      "type": "html",
+      "id": "list_item_5_svg",
+      "label": "SVG code"
+    },
+    {
+      "type": "header",
+      "content": "List item 6"
+    },
+    {
+      "type": "text",
+      "id": "list_item_6_text",
+      "label": "Text"
+    },
+    {
+      "type": "html",
+      "id": "list_item_6_svg",
+      "label": "SVG code"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Image with content"
+    }
+  ]
+}
+{% endschema %}
